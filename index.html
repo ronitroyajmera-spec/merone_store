@@ -161,8 +161,8 @@
     .locked-label{position:absolute;z-index:2;bottom:12px;left:13px;font:8px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#64665d}
     .locked-chip{position:absolute;right:12px;top:12px;z-index:2;padding:6px 8px;background:#f5f2ebd9;border:1px solid #d4d0c4;font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#68695f}
     .locked-copy{padding:14px 1px}.locked-copy small{font:8px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.locked-copy h2{font:500 19px var(--serif);margin:7px 0 0}
-    .order-followup{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.order-followup h3{font:500 17px var(--serif);margin:0 0 7px}.order-followup p{font:10px/1.55 var(--sans);color:var(--muted);margin:0 0 12px}.order-followup label{display:block;font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#777;margin:10px 0 5px}.order-followup input{width:100%;padding:10px;border:1px solid var(--line);background:#fff9;font:11px var(--sans);outline-color:var(--orange)}.order-followup button{width:100%;margin-top:12px;padding:12px;border:0;background:var(--ink);color:white;font:9px var(--mono);letter-spacing:.08em;text-transform:uppercase}.upi-note{font:9px var(--mono);color:var(--muted);margin-top:10px;line-height:1.5}.upi-note strong{color:var(--ink);font-weight:500}
-    .checkout{display:block;text-decoration:none;text-align:center}.order-followup[hidden]{display:none}
+    .upi-note{font:9px var(--mono);color:var(--muted);margin-top:10px;line-height:1.5}.upi-note strong{color:var(--ink);font-weight:500}
+    .checkout{display:block;text-decoration:none;text-align:center}
     .checkout.disabled{opacity:.55;pointer-events:none;cursor:not-allowed}
     .detail-face-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     .detail-overlay.has-cover .detail-face:before,.detail-overlay.has-cover .detail-face:after{display:none}
@@ -175,6 +175,35 @@
     .product:only-child .product-details{max-height:70px;opacity:1;transform:none}
     @media(max-width:760px){.product-grid:has(.product:only-child){max-width:none}.product:only-child{display:block;padding:8px}.product:only-child .product-open{height:clamp(260px,75vw,360px)}.product:only-child .product-copy{padding:12px 8px 8px}}
   </style>
+  <style>
+    /* Checkout additions (same palette and type) */
+    .product:only-child .product-details{max-height:170px}
+    @media(hover:hover){.product:only-child .product-details{max-height:0;opacity:0;transform:translateY(7px)}.product:only-child:hover .product-details,.product:only-child:focus-within .product-details{max-height:170px;opacity:1;transform:none}}
+    .python .label{color:#f5f2eb}
+    .product-art.python{background:#0a0b0d}
+    .product-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .bag-panel{overflow-y:auto;overscroll-behavior:contain}
+    .checkout-form{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+    .checkout-form label.field{display:block;font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#777;margin:10px 0 5px}
+    .checkout-form input[type=tel],.checkout-form input[type=email]{width:100%;padding:10px;border:1px solid var(--line);background:#fff9;font:11px var(--sans);color:var(--ink);outline-color:var(--orange);border-radius:0}
+    .checkout-form input:disabled{opacity:.6}
+    .helper{font:10px/1.55 var(--sans);color:var(--muted);margin:10px 0 0}
+    .terms-check{display:flex;align-items:flex-start;gap:9px;margin-top:14px;font:10px/1.5 var(--sans);color:var(--ink);cursor:pointer}
+    .terms-check input{margin-top:2px;accent-color:var(--orange);flex:none}
+    .terms-check a{color:var(--orange);text-decoration:underline;text-underline-offset:2px}
+    .terms-check a:hover{color:var(--ink)}
+    .pay-box{margin-top:18px;border-top:1px solid var(--ink);padding-top:16px;text-align:center}
+    .pay-box[hidden]{display:none}
+    .pay-box h3{font:500 17px var(--serif);margin:0 0 12px;text-align:left}
+    .pay-qr{width:100%;max-width:220px;height:auto;display:block;margin:0 auto 12px;border:1px solid var(--line)}
+    .upi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:#fff9;padding:9px 10px;font:10px var(--mono);text-align:left;word-break:break-all}
+    .copy-btn{flex:none;border:0;border-bottom:1px solid var(--orange);background:none;color:var(--orange);font:9px var(--mono);text-transform:uppercase;padding:4px 0}
+    .copy-btn:hover{color:var(--ink);border-color:var(--ink)}
+    .upi-app{display:block;width:100%;margin-top:12px;padding:13px;background:var(--orange);color:#fff;font:9px var(--mono);text-transform:uppercase;letter-spacing:.08em;text-decoration:none;text-align:center}
+    .upi-app:hover{background:var(--ink)}
+    .confirm-banner{margin-top:14px;padding:12px;background:var(--green);color:#2a3a30;font:11px/1.55 var(--sans);text-align:left}
+    .confirm-banner.warn{background:#f1d9cf;color:#6a2f1e}
+  </style>
 </head>
 <body>
   <header class="topbar"><a class="logo" href="#top" aria-label="Merone home">merone<i>.</i></a><span class="top-note">Digital goods · 01—04</span><button class="bag" id="bag-open">Bag <span id="bag-count">0</span></button></header>
@@ -182,27 +211,64 @@
     <section class="landing" aria-label="Merone digital goods"><div class="landing-inner"><span class="landing-mark" aria-hidden="true"></span><span class="landing-kicker">MERONE · DIGITAL GOODS</span><a class="landing-link" href="#products">Browse products <span>↘</span></a></div></section>
     <section class="products" id="products"><div class="products-head"><h1>Products</h1><span id="product-count">Collection</span></div><div class="product-grid" id="product-grid"></div><div class="empty-state" id="empty-state"><span class="empty-mark" aria-hidden="true">✳</span><span>New products are on the way.</span></div></section>
   </main>
-  <footer class="footer"><a class="logo" href="#top">merone<i>.</i></a><span>Digital products · instant access</span><span>© MERONE</span></footer>
-  <div class="scrim" id="scrim"></div><aside class="bag-panel" id="bag-panel" aria-label="Your bag"><div class="bag-head"><h2>Your bag</h2><button class="close" id="bag-close" aria-label="Close bag">×</button></div><div class="bag-items" id="bag-items"></div><div class="subtotal"><span>Total</span><strong id="subtotal">₹0</strong></div><a class="checkout disabled" id="checkout" aria-disabled="true">Payments opening soon</a><div class="upi-note" id="upi-note">Price is set to ₹110. Payment setup is being completed.</div><form class="order-followup" id="order-followup" hidden><h3>After payment</h3><p>Enter the UPI reference and where to send your product. These details are sent to Merone only to fulfil your order.</p><label for="upi-ref">UPI reference / UTR</label><input id="upi-ref" name="reference" required placeholder="UPI transaction reference"><label for="delivery-contact">WhatsApp number or email</label><input id="delivery-contact" name="contact" required placeholder="Where should we send it?"><button type="submit" id="send-order" disabled>Send order details</button><div class="upi-note" id="order-destination-note">Order messaging will be enabled with checkout setup.</div></form></aside>
+  <footer class="footer"><a class="logo" href="#top">merone<i>.</i></a><span>Digital products · Delivered within 0–8 hours</span><span>© MERONE</span></footer>
+  <div class="scrim" id="scrim"></div>
+  <aside class="bag-panel" id="bag-panel" aria-label="Your bag">
+    <div class="bag-head"><h2>Your bag</h2><button class="close" id="bag-close" aria-label="Close bag">×</button></div>
+    <div class="bag-items" id="bag-items"></div>
+    <div class="subtotal"><span>Total</span><strong id="subtotal">₹0</strong></div>
+    <div class="checkout-form" id="checkout-form">
+      <label class="field" for="wa-number">WhatsApp Number</label>
+      <input id="wa-number" name="whatsapp_number" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210">
+      <label class="field" for="email-id">Gmail / Email ID</label>
+      <input id="email-id" name="customer_email" type="email" autocomplete="email" placeholder="you@gmail.com">
+      <p class="helper">Enter your WhatsApp number and/or Gmail ID (both recommended, at least one required) so we can deliver your course.</p>
+      <label class="terms-check" for="terms-check"><input type="checkbox" id="terms-check" required><span>I accept the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a></span></label>
+      <button type="button" class="checkout disabled" id="checkout" disabled>Add a product first</button>
+      <div class="upi-note" id="upi-note">Delivered within 0–8 hours of payment verification.</div>
+    </div>
+    <div class="pay-box" id="pay-box" hidden>
+      <h3>Pay with UPI</h3>
+      <img class="pay-qr" src="upi.png" alt="UPI QR code for Merone payments">
+      <div class="upi-row"><span id="upi-id-text">ronitroy.ajmera@okicici</span><button type="button" class="copy-btn" id="copy-upi">Copy</button></div>
+      <a class="upi-app" id="upi-app" href="#">Open GPay / PhonePe / Paytm</a>
+      <div class="confirm-banner" id="confirm-banner" role="status">Order details recorded! Once payment is completed, your product will be delivered to your WhatsApp and/or Gmail ID within 0 to 8 hours.</div>
+    </div>
+  </aside>
   <div class="detail-overlay" id="detail-overlay" role="dialog" aria-modal="true" aria-label="Product details"><button class="detail-close" id="detail-close" aria-label="Close product details">×</button><div class="detail-book"><div class="detail-page"><div class="detail-kicker" id="detail-kind">MERONE PRODUCT</div><div class="detail-copy"><h2 id="detail-name"></h2><p id="detail-description"></p></div><div class="detail-bottom"><span class="detail-price" id="detail-price"></span><button class="detail-buy" id="detail-buy">Price needed</button></div></div><div class="detail-cover"><div class="detail-face"><img class="detail-face-image" id="detail-cover-image" alt="" hidden><span class="detail-no" id="detail-no">MERONE</span><div class="detail-cover-title" id="detail-cover-title"></div><span class="detail-cover-foot" id="detail-cover-foot"></span></div><div class="detail-inside"><span>Merone</span></div></div></div><div class="detail-hint">A closer look at this product</div></div>
   <div class="toast" id="toast"></div>
   <script>
-    const products=[{id:1,name:'The Python Craft',kind:'Python · self-paced',price:110,art:'python',image:'assets/the-python-craft-mockup.png',coverImage:'assets/the-python-craft-cover.png',description:'A complete self-paced Python program for new learners. A 147-page guide with 33 hours of learning, 12 modules, and 12 hands-on projects. No prior experience required.',cover:'#1c2531',accent:'#bd9140'}];
-    const MERONE_UPI_ID='';
-    const MERONE_ORDER_WHATSAPP='';
-    const MERONE_ORDER_EMAIL='';
-    const comingSoon=[1,2,3];let bag=[];
-    const grid=document.getElementById('product-grid');grid.innerHTML=products.map(p=>`<article class="product"><button class="product-open product-art ${p.art}" data-open="${p.id}" aria-label="Add ${p.name} to bag">${p.image?`<img class="product-cover" src="${p.image}" alt="">`:`<span class="label">${p.label}</span>`}<span class="art-num">MERONE · ${String(p.id).padStart(2,'0')}</span></button><div class="product-copy"><div class="product-sub"><span>${p.kind}</span><span>Instant access</span></div><button class="product-title" data-open="${p.id}">${p.name}</button><div class="product-details">${p.description}</div><div class="product-bottom"><span class="price">₹${p.price}</span><button class="add" data-add="${p.id}">Add to bag +</button></div></div></article>`).join('')+comingSoon.map((n,i)=>`<article class="product locked"><div class="locked-art" data-tone="${i+1}"><span class="locked-ornament"></span><span class="locked-chip">Locked</span><span class="locked-label">MERONE · 0${n+1}</span></div><div class="locked-copy"><small>PRODUCT 0${n+1}</small><h2>Coming soon</h2></div></article>`).join('');document.getElementById('empty-state').classList.toggle('visible',products.length===0);document.getElementById('product-count').textContent=`${products.length} available · ${comingSoon.length} soon`;
+    const products=[{id:1,name:'Python 33 Hours Course',kind:'Python · self-paced',price:110,art:'python',image:'product_img1.png',description:'A comprehensive 33+ hour self-paced Python course that takes you from beginner to advanced. Structured, practical lessons build your skills step by step, and real-world projects help you apply what you learn. No prior experience required.',cover:'#1c2531',accent:'#bd9140'}];
+    const MERONE_UPI_ID='ronitroy.ajmera@okicici';
+    const MERONE_UPI_NAME='Ronit';
+    const WEB3FORMS_ACCESS_KEY='0bb5d94f-d426-418f-a9d5-dfc97307e1ac';
+    const WEB3FORMS_URL='https://api.web3forms.com/submit';
+    const comingSoon=[1,2,3];let bag=[];let orderPlaced=false;
+    const grid=document.getElementById('product-grid');grid.innerHTML=products.map(p=>`<article class="product"><button class="product-open product-art ${p.art}" data-open="${p.id}" aria-label="Add ${p.name} to bag">${p.image?`<img class="product-cover" src="${p.image}" alt="${p.name}" onerror="this.outerHTML='<span class=&quot;label&quot;>${p.name}</span>'">`:`<span class="label">${p.label}</span>`}<span class="art-num">MERONE · ${String(p.id).padStart(2,'0')}</span></button><div class="product-copy"><div class="product-sub"><span>${p.kind}</span><span>0–8 Hr Delivery</span></div><button class="product-title" data-open="${p.id}">${p.name}</button><div class="product-details">${p.description}</div><div class="product-bottom"><span class="price">₹${p.price}</span><button class="add" data-add="${p.id}">Add to bag +</button></div></div></article>`).join('')+comingSoon.map((n,i)=>`<article class="product locked"><div class="locked-art" data-tone="${i+1}"><span class="locked-ornament"></span><span class="locked-chip">Locked</span><span class="locked-label">MERONE · 0${n+1}</span></div><div class="locked-copy"><small>PRODUCT 0${n+1}</small><h2>Coming soon</h2></div></article>`).join('');document.getElementById('empty-state').classList.toggle('visible',products.length===0);document.getElementById('product-count').textContent=`${products.length} available · ${comingSoon.length} soon`;
     document.querySelectorAll('.product').forEach(card=>{card.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.setProperty('--rx',`${-y*5}deg`);card.style.setProperty('--ry',`${x*6}deg`)});card.addEventListener('pointerleave',()=>{card.style.setProperty('--rx','2deg');card.style.setProperty('--ry','0deg')})});
     const panel=document.getElementById('bag-panel'),scrim=document.getElementById('scrim'),detail=document.getElementById('detail-overlay');
+    const waInput=document.getElementById('wa-number'),emailInput=document.getElementById('email-id'),termsBox=document.getElementById('terms-check'),payBtn=document.getElementById('checkout');
     function openBag(on){panel.classList.toggle('open',on);scrim.classList.toggle('open',on)}
     function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
-    function renderBag(){const items=products.filter(p=>bag.includes(p.id));document.getElementById('bag-count').textContent=bag.length;document.getElementById('bag-items').innerHTML=items.length?items.map(p=>`<div class="bag-item"><div>${p.name}<small>${p.kind}</small></div><div>₹${p.price}<br><button data-remove="${p.id}">Remove</button></div></div>`).join(''):'<p style="font:14px var(--serif);color:var(--muted)">Your bag is empty for now.</p>';const total=items.reduce((n,p)=>n+p.price,0);document.getElementById('subtotal').textContent='₹'+total;const pay=document.getElementById('checkout'),ready=items.length>0&&Boolean(MERONE_UPI_ID)&&(Boolean(MERONE_ORDER_WHATSAPP)||Boolean(MERONE_ORDER_EMAIL));pay.textContent=!items.length?'Add a product first':ready?`Pay ₹${total} with UPI`:'Payments opening soon';pay.classList.toggle('disabled',!ready);pay.setAttribute('aria-disabled',String(!ready));if(ready){const upi=new URLSearchParams({pa:MERONE_UPI_ID,pn:'Merone',am:String(total),cu:'INR',tn:items.map(p=>p.name).join(', ')});pay.href=`upi://pay?${upi.toString()}`}else pay.removeAttribute('href');document.getElementById('send-order').disabled=!(Boolean(MERONE_ORDER_WHATSAPP)||Boolean(MERONE_ORDER_EMAIL));document.getElementById('upi-note').textContent=MERONE_UPI_ID?`UPI ID ${MERONE_UPI_ID} · fixed item price ₹110`:'Price is set to ₹110. Payment setup is being completed.';document.getElementById('order-destination-note').textContent=(MERONE_ORDER_WHATSAPP||MERONE_ORDER_EMAIL)?'Your order details will be sent only to Merone to fulfil your order.':'Order messaging will be enabled with checkout setup.';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{bag=bag.filter(id=>id!==+b.dataset.remove);renderBag()})}
+    function bagItems(){return products.filter(p=>bag.includes(p.id))}
+    function contactOk(){const waDigits=waInput.value.replace(/\D/g,'');const waValid=waDigits.length>=10;const emailValid=emailInput.value.trim()!==''&&emailInput.checkValidity();return waValid||emailValid}
+    function updatePay(){const items=bagItems(),total=items.reduce((n,p)=>n+p.price,0);if(orderPlaced)return;const ready=items.length>0&&contactOk()&&termsBox.checked;payBtn.textContent=!items.length?'Add a product first':`Pay ₹${total} with UPI`;payBtn.disabled=!ready;payBtn.classList.toggle('disabled',!ready)}
+    function renderBag(){const items=bagItems();document.getElementById('bag-count').textContent=bag.length;document.getElementById('bag-items').innerHTML=items.length?items.map(p=>`<div class="bag-item"><div>${p.name}<small>${p.kind}</small></div><div>₹${p.price}<br><button data-remove="${p.id}">Remove</button></div></div>`).join(''):'<p style="font:14px var(--serif);color:var(--muted)">Your bag is empty for now.</p>';const total=items.reduce((n,p)=>n+p.price,0);document.getElementById('subtotal').textContent='₹'+total;updatePay();document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{if(orderPlaced)return;bag=bag.filter(id=>id!==+b.dataset.remove);renderBag()})}
+    function upiLink(items,total){return `upi://pay?pa=${MERONE_UPI_ID}&pn=${encodeURIComponent(MERONE_UPI_NAME)}&am=${total}&cu=INR&tn=${encodeURIComponent(items.map(p=>p.name).join(', '))}`}
+    async function startPayment(){const items=bagItems(),total=items.reduce((n,p)=>n+p.price,0);if(!items.length||!contactOk()||!termsBox.checked||orderPlaced)return;orderPlaced=true;payBtn.disabled=true;payBtn.classList.add('disabled');payBtn.textContent='Recording your order…';const productName=items.map(p=>p.name).join(', ');const wa=waInput.value.trim(),em=emailInput.value.trim();let recorded=false;
+      try{const res=await fetch(WEB3FORMS_URL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:WEB3FORMS_ACCESS_KEY,subject:`New Merone order — ${productName}`,from_name:'Merone Store',whatsapp_number:wa||'Not provided',customer_email:em||'Not provided',product:productName,amount:`₹${total}`,terms_accepted:'Yes'})});const data=await res.json().catch(()=>({}));recorded=res.ok&&data.success!==false}catch(err){recorded=false}
+      const link=upiLink(items,total);const app=document.getElementById('upi-app');app.href=link;app.onclick=e=>{e.preventDefault();window.location.href=link};
+      const banner=document.getElementById('confirm-banner');if(recorded){banner.classList.remove('warn');banner.textContent='Order details recorded! Once payment is completed, your product will be delivered to your WhatsApp and/or Gmail ID within 0 to 8 hours.'}else{banner.classList.add('warn');banner.textContent='We could not record your details automatically. After paying, please email your payment screenshot and contact details to revatestore@gmail.com. Delivery happens within 0 to 8 hours of payment verification.'}
+      [waInput,emailInput,termsBox].forEach(el=>el.disabled=true);payBtn.hidden=true;document.getElementById('upi-note').hidden=true;document.getElementById('pay-box').hidden=false;document.getElementById('pay-box').scrollIntoView({behavior:'smooth',block:'start'})}
+    function copyUpi(){const text=MERONE_UPI_ID;const done=()=>toast('UPI ID copied');if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallbackCopy(text,done))}else fallbackCopy(text,done)}
+    function fallbackCopy(text,done){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){toast('Copy failed — please select it manually')}document.body.removeChild(t)}
     function closeDetail(){detail.classList.remove('open');document.body.style.overflow=''}
-    function addToBag(id){if(!bag.includes(id))bag.push(id);renderBag();openBag(true)}
+    function addToBag(id){if(!bag.includes(id)&&!orderPlaced)bag.push(id);renderBag();openBag(true)}
     document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>addToBag(+b.dataset.open)));
     document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addToBag(+b.dataset.add));
-    document.getElementById('bag-open').onclick=()=>openBag(true);document.getElementById('bag-close').onclick=()=>openBag(false);scrim.onclick=()=>openBag(false);document.getElementById('detail-close').onclick=closeDetail;detail.addEventListener('click',e=>{if(e.target===detail)closeDetail()});document.getElementById('checkout').addEventListener('click',()=>{if(bag.length)document.getElementById('order-followup').hidden=false});document.getElementById('order-followup').addEventListener('submit',e=>{e.preventDefault();const ref=document.getElementById('upi-ref').value.trim(),contact=document.getElementById('delivery-contact').value.trim(),message=encodeURIComponent(`Merone order: The Python Craft · ₹110\nUPI reference: ${ref}\nDelivery contact: ${contact}`);if(MERONE_ORDER_WHATSAPP)window.open(`https://wa.me/${MERONE_ORDER_WHATSAPP}?text=${message}`,'_blank','noopener');else if(MERONE_ORDER_EMAIL)window.location.href=`mailto:${MERONE_ORDER_EMAIL}?subject=${encodeURIComponent('Merone order — The Python Craft')}&body=${message}`});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();openBag(false)}});renderBag();
+    document.getElementById('bag-open').onclick=()=>openBag(true);document.getElementById('bag-close').onclick=()=>openBag(false);scrim.onclick=()=>openBag(false);document.getElementById('detail-close').onclick=closeDetail;detail.addEventListener('click',e=>{if(e.target===detail)closeDetail()});
+    [waInput,emailInput].forEach(el=>el.addEventListener('input',updatePay));termsBox.addEventListener('change',updatePay);payBtn.addEventListener('click',startPayment);document.getElementById('copy-upi').addEventListener('click',copyUpi);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();openBag(false)}});renderBag();
   </script>
 </body>
 </html>
