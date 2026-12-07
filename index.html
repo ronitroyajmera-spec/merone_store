@@ -204,9 +204,41 @@
     .confirm-banner{margin-top:14px;padding:12px;background:var(--green);color:#2a3a30;font:11px/1.55 var(--sans);text-align:left}
     .confirm-banner.warn{background:#f1d9cf;color:#6a2f1e}
   </style>
+  <style>
+    /* Hamburger menu drawer */
+    .brand-group{display:flex;align-items:center;gap:12px}
+    .menu-btn{width:36px;height:36px;padding:0;border:1px solid var(--ink);border-radius:50%;background:transparent;display:grid;place-items:center;font:17px/1 var(--sans)}
+    .menu-btn:hover{background:var(--ink);color:var(--paper)}
+    .menu-scrim{position:fixed;z-index:14;inset:0;background:#17191470;opacity:0;pointer-events:none;transition:opacity .25s}
+    .menu-scrim.open{opacity:1;pointer-events:auto}
+    .menu-panel{position:fixed;z-index:15;inset:0 auto 0 0;width:min(380px,100%);background:var(--paper);padding:24px;transform:translateX(-102%);transition:transform .25s ease;border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+    .menu-panel.open{transform:translateX(0)}
+    .menu-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ink);padding-bottom:16px}
+    .menu-head .logo{font-size:24px}
+    .menu-label{font:8px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:24px 0 2px}
+    .menu-link,.acc-btn{display:flex;justify-content:space-between;align-items:center;width:100%;padding:15px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;text-decoration:none;font:500 18px var(--serif);letter-spacing:-.2px;color:var(--ink)}
+    .menu-link span,.acc-btn span{font:13px var(--mono);color:var(--orange);transition:transform .2s}
+    .menu-link:hover,.acc-btn:hover{color:var(--orange)}
+    .acc-btn[aria-expanded="true"] span{transform:rotate(45deg)}
+    .acc-panel{padding:6px 0 18px;border-bottom:1px solid var(--line)}
+    .acc-panel[hidden]{display:none}
+    .acc-panel p{font:11px/1.65 var(--sans);color:#6d6d64;margin:10px 0}
+    .acc-panel .mail{display:inline-block;font:11px var(--mono);color:var(--orange);text-underline-offset:3px;word-break:break-all}
+    .acc-panel .mail:hover{color:var(--ink)}
+    .menu-form{margin-top:12px}
+    .menu-form label{display:block;font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#777;margin:10px 0 5px}
+    .menu-form input[type=text],.menu-form textarea{width:100%;padding:10px;border:1px solid var(--line);background:#fff9;font:11px var(--sans);color:var(--ink);outline-color:var(--orange);border-radius:0;resize:vertical}
+    .menu-form .hp{display:none}
+    .menu-form .send{width:100%;margin-top:12px;padding:12px;border:0;background:var(--ink);color:#fff;font:9px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+    .menu-form .send:hover{background:var(--orange)}
+    .menu-form .send:disabled{opacity:.55;cursor:not-allowed}
+    .form-msg{margin-top:12px;padding:11px 12px;background:var(--green);color:#2a3a30;font:11px/1.55 var(--sans)}
+    .form-msg[hidden]{display:none}
+    .form-msg.err{background:#f1d9cf;color:#6a2f1e}
+  </style>
 </head>
 <body>
-  <header class="topbar"><a class="logo" href="#top" aria-label="Merone home">merone<i>.</i></a><span class="top-note">Digital goods · 01—04</span><button class="bag" id="bag-open">Bag <span id="bag-count">0</span></button></header>
+  <header class="topbar"><div class="brand-group"><button class="menu-btn" id="menu-open" aria-label="Open menu">☰</button><a class="logo" href="#top" aria-label="Merone home">merone<i>.</i></a></div><span class="top-note">Digital goods · 01—04</span><button class="bag" id="bag-open">Bag <span id="bag-count">0</span></button></header>
   <main id="top">
     <section class="landing" aria-label="Merone digital goods"><div class="landing-inner"><span class="landing-mark" aria-hidden="true"></span><span class="landing-kicker">MERONE · DIGITAL GOODS</span><a class="landing-link" href="#products">Browse products <span>↘</span></a></div></section>
     <section class="products" id="products"><div class="products-head"><h1>Products</h1><span id="product-count">Collection</span></div><div class="product-grid" id="product-grid"></div><div class="empty-state" id="empty-state"><span class="empty-mark" aria-hidden="true">✳</span><span>New products are on the way.</span></div></section>
@@ -236,6 +268,68 @@
     </div>
   </aside>
   <div class="detail-overlay" id="detail-overlay" role="dialog" aria-modal="true" aria-label="Product details"><button class="detail-close" id="detail-close" aria-label="Close product details">×</button><div class="detail-book"><div class="detail-page"><div class="detail-kicker" id="detail-kind">MERONE PRODUCT</div><div class="detail-copy"><h2 id="detail-name"></h2><p id="detail-description"></p></div><div class="detail-bottom"><span class="detail-price" id="detail-price"></span><button class="detail-buy" id="detail-buy">Price needed</button></div></div><div class="detail-cover"><div class="detail-face"><img class="detail-face-image" id="detail-cover-image" alt="" hidden><span class="detail-no" id="detail-no">MERONE</span><div class="detail-cover-title" id="detail-cover-title"></div><span class="detail-cover-foot" id="detail-cover-foot"></span></div><div class="detail-inside"><span>Merone</span></div></div></div><div class="detail-hint">A closer look at this product</div></div>
+  <div class="menu-scrim" id="menu-scrim"></div>
+  <aside class="menu-panel" id="menu-panel" aria-label="Menu">
+    <div class="menu-head"><a class="logo" href="#top">merone<i>.</i></a><button class="close" id="menu-close" aria-label="Close menu">×</button></div>
+
+    <div class="menu-label">Quick links</div>
+    <a class="menu-link" id="menu-products" href="#products">Products <span>↘</span></a>
+    <a class="menu-link" href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions <span>↗</span></a>
+
+    <div class="menu-label">More</div>
+
+    <button class="acc-btn" aria-expanded="false" data-target="acc-support">Support &amp; Help <span>+</span></button>
+    <div class="acc-panel" id="acc-support" hidden>
+      <p>Email us anytime: <a class="mail" href="mailto:revatestore@gmail.com">revatestore@gmail.com</a></p>
+      <p>Digital products are delivered within 0–8 hours of payment verification.</p>
+      <form class="menu-form" data-subject="Merone Support Query">
+        <label for="sq-name">Your name / contact</label><input id="sq-name" name="name_or_contact" type="text" required placeholder="Name, email or WhatsApp">
+        <label for="sq-msg">Question / issue</label><textarea id="sq-msg" name="message" rows="4" required placeholder="How can we help?"></textarea>
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+        <button class="send" type="submit">Send query</button>
+        <div class="form-msg" hidden></div>
+      </form>
+    </div>
+
+    <button class="acc-btn" aria-expanded="false" data-target="acc-invest">Invest / Fund Merone <span>+</span></button>
+    <div class="acc-panel" id="acc-invest" hidden>
+      <p>Merone is a small, independent home for digital courses and guides. If you'd like to back us as a supporter, sponsor or early investor, we'd love to hear from you.</p>
+      <p>Prefer email? <a class="mail" href="mailto:revatestore@gmail.com?subject=Merone%20Investment%20%2F%20Funding%20Inquiry">revatestore@gmail.com</a></p>
+      <form class="menu-form" data-subject="Merone Investment / Funding Inquiry">
+        <label for="iv-name">Name</label><input id="iv-name" name="name" type="text" required placeholder="Your name">
+        <label for="iv-contact">Email / WhatsApp</label><input id="iv-contact" name="contact" type="text" required placeholder="How should we reach you?">
+        <label for="iv-note">Investment / support note</label><textarea id="iv-note" name="note" rows="4" required placeholder="Tell us how you'd like to support Merone"></textarea>
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+        <button class="send" type="submit">Connect with founder</button>
+        <div class="form-msg" hidden></div>
+      </form>
+    </div>
+
+    <button class="acc-btn" aria-expanded="false" data-target="acc-list">List your product <span>+</span></button>
+    <div class="acc-panel" id="acc-list" hidden>
+      <p>Are you a creator? Submit your digital goods (courses, guides, templates) to be listed on Merone.</p>
+      <form class="menu-form" data-subject="Merone Creator Product Submission">
+        <label for="lp-name">Creator name</label><input id="lp-name" name="creator_name" type="text" required placeholder="Your name">
+        <label for="lp-contact">Email / WhatsApp</label><input id="lp-contact" name="contact" type="text" required placeholder="How should we reach you?">
+        <label for="lp-desc">Product name &amp; description</label><textarea id="lp-desc" name="product_details" rows="4" required placeholder="What are you selling?"></textarea>
+        <label for="lp-price">Proposed price</label><input id="lp-price" name="proposed_price" type="text" required placeholder="e.g. ₹199">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+        <button class="send" type="submit">Submit your product</button>
+        <div class="form-msg" hidden></div>
+      </form>
+    </div>
+
+    <button class="acc-btn" aria-expanded="false" data-target="acc-request">Request a course <span>+</span></button>
+    <div class="acc-panel" id="acc-request" hidden>
+      <p>Tell us which course or guide you'd like Merone to launch next.</p>
+      <form class="menu-form" data-subject="Merone Product Request">
+        <label for="rq-text">Your request</label><input id="rq-text" name="requested_product" type="text" required placeholder="e.g. Excel for beginners">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+        <button class="send" type="submit">Send request</button>
+        <div class="form-msg" hidden></div>
+      </form>
+    </div>
+  </aside>
   <div class="toast" id="toast"></div>
   <script>
     const products=[{id:1,name:'Python 33 Hours Course',kind:'Python · self-paced',price:110,art:'python',image:'product_img1.png',description:'A comprehensive 33+ hour self-paced Python course that takes you from beginner to advanced. Structured, practical lessons build your skills step by step, and real-world projects help you apply what you learn. No prior experience required.',cover:'#1c2531',accent:'#bd9140'}];
@@ -269,6 +363,39 @@
     document.getElementById('bag-open').onclick=()=>openBag(true);document.getElementById('bag-close').onclick=()=>openBag(false);scrim.onclick=()=>openBag(false);document.getElementById('detail-close').onclick=closeDetail;detail.addEventListener('click',e=>{if(e.target===detail)closeDetail()});
     [waInput,emailInput].forEach(el=>el.addEventListener('input',updatePay));termsBox.addEventListener('change',updatePay);payBtn.addEventListener('click',startPayment);document.getElementById('copy-upi').addEventListener('click',copyUpi);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();openBag(false)}});renderBag();
+    /* Hamburger menu */
+    (function(){
+      const mPanel=document.getElementById('menu-panel'),mScrim=document.getElementById('menu-scrim');
+      const WEB3_KEY='0bb5d94f-d426-418f-a9d5-dfc97307e1ac',WEB3_URL='https://api.web3forms.com/submit';
+      function openMenu(on){mPanel.classList.toggle('open',on);mScrim.classList.toggle('open',on);document.body.style.overflow=on?'hidden':''}
+      document.getElementById('menu-open').addEventListener('click',()=>openMenu(true));
+      document.getElementById('menu-close').addEventListener('click',()=>openMenu(false));
+      mScrim.addEventListener('click',()=>openMenu(false));
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+      document.getElementById('menu-products').addEventListener('click',e=>{e.preventDefault();openMenu(false);document.getElementById('products').scrollIntoView({behavior:'smooth'})});
+      document.querySelectorAll('.acc-btn').forEach(btn=>btn.addEventListener('click',()=>{
+        const wasOpen=btn.getAttribute('aria-expanded')==='true';
+        document.querySelectorAll('.acc-btn').forEach(b=>{b.setAttribute('aria-expanded','false');document.getElementById(b.dataset.target).hidden=true});
+        if(!wasOpen){btn.setAttribute('aria-expanded','true');document.getElementById(btn.dataset.target).hidden=false}
+      }));
+      document.querySelectorAll('.menu-form').forEach(form=>form.addEventListener('submit',async e=>{
+        e.preventDefault();
+        const msg=form.querySelector('.form-msg'),btn=form.querySelector('.send'),label=btn.textContent;
+        const data=Object.fromEntries(new FormData(form).entries());
+        if(data.botcheck)return;
+        data.access_key=WEB3_KEY;data.subject=form.dataset.subject;data.from_name='Merone Store';
+        btn.disabled=true;btn.textContent='Sending…';msg.hidden=true;msg.classList.remove('err');
+        try{
+          const res=await fetch(WEB3_URL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
+          const out=await res.json().catch(()=>({}));
+          if(!res.ok||out.success===false)throw new Error('fail');
+          msg.textContent="Sent! We'll get back to you via email shortly.";form.reset();
+        }catch(err){
+          msg.classList.add('err');msg.textContent='Could not send right now. Please email revatestore@gmail.com instead.';
+        }
+        msg.hidden=false;btn.disabled=false;btn.textContent=label;
+      }));
+    })();
   </script>
 </body>
 </html>
